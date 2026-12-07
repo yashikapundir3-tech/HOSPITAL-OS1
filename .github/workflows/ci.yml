@@ -1,0 +1,76 @@
+name: HospitalOS CI/CD Pipeline
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  validate-and-test:
+    name: Build, Lint & Automated Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgrespassword
+          POSTGRES_DB: hospital_analytics
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Install Root & Prisma Dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgrespassword@localhost:5432/hospital_analytics?schema=public'
+        run: npx prisma generate --schema=./prisma/schema.prisma
+
+      - name: Execute Prisma Migrations
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgrespassword@localhost:5432/hospital_analytics?schema=public'
+        run: npx prisma migrate deploy --schema=./prisma/schema.prisma
+
+      - name: Run Synthetic Database Seeding
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgrespassword@localhost:5432/hospital_analytics?schema=public'
+        run: npm run prisma:seed
+
+      - name: Run Rigorous Database Verification
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgrespassword@localhost:5432/hospital_analytics?schema=public'
+        run: npm run db:verify
+
+      - name: Install Backend Dependencies & Test
+        env:
+          DATABASE_URL: 'postgresql://postgres:postgrespassword@localhost:5432/hospital_analytics?schema=public'
+          JWT_SECRET: 'hospitalos_super_secret_jwt_key_2026_secure_key'
+        run: |
+          cd backend
+          npm ci
+          npm run build
+          npm run test:e2e
+
+      - name: Install Frontend Dependencies & Verify Build
+        run: |
+          cd frontend
+          npm ci
+          npm run build

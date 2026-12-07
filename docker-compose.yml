@@ -1,0 +1,54 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: hospitalos-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: hospitalos_password
+      POSTGRES_DB: hospital_analytics
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d hospital_analytics']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: hospitalos-backend
+    restart: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: 'postgresql://postgres:hospitalos_password@postgres:5432/hospital_analytics?schema=public'
+      JWT_SECRET: 'hospitalos_super_secret_jwt_key_2026_secure_key'
+      PORT: 4000
+      FRONTEND_URL: 'http://localhost:3000'
+    ports:
+      - '4000:4000'
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    container_name: hospitalos-frontend
+    restart: always
+    depends_on:
+      - backend
+    environment:
+      NEXT_PUBLIC_API_URL: 'http://backend:4000'
+      NEXT_PUBLIC_SOCKET_URL: 'http://backend:4000'
+    ports:
+      - '3000:3000'
+
+volumes:
+  postgres_data:
