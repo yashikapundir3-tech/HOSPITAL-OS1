@@ -12,13 +12,7 @@
 
 **HospitalOS** is a centralized prototype of a Hospital Operating System that connects patients, doctors, nurses, receptionists, laboratory technicians, pharmacy staff, billing officers, and healthcare executives.
 
-The platform manages the complete patient journey from end to end:
-```
-Patient Registration → Appointment Booking → Check-In → Live Queue Token → Doctor Consultation 
-  → Diagnostics & Laboratory Accessioning → Verified Lab Reports → E-Prescriptions 
-  → Pharmacy Stock Dispensing → Inpatient Bed Allocation / Admission → Itemized Billing & UPI Payments 
-  → Clinical Discharge Summary → Post-Discharge Follow-up
-```
+**Project status:** Student portfolio prototype, run locally during development. Not publicly deployed or intended for clinical use. Uses synthetic demonstration data. End-to-end functionality has not been independently verified.
 
 ---
 
@@ -33,35 +27,9 @@ Patient Registration → Appointment Booking → Check-In → Live Queue Token �
 
 ---
 
-## 3. Database Architecture & Demonstration Data
+## 3. Demonstration Data
 
-The PostgreSQL database `hospital_analytics` is 100% normalized and seeded with synthetic Indian demonstration records using a deterministic PRNG:
-
-| Entity | Seed Count | Verification Status | Business Rule Details |
-| :--- | :--- | :--- | :--- |
-| **Departments** | **10** | **PASS** | Cardiology, Neurology, Orthopedics, Pediatrics, Gynecology, General Medicine, Dermatology, ENT, Ophthalmology, General Surgery |
-| **Doctors** | **50** | **PASS** | Exactly 5 senior consultant doctors per department |
-| **Nurses** | **150** | **PASS** | 15 nurses per department across Morning, Evening, and Night shifts |
-| **Patients** | **600** | **PASS** | Unique synthetic records with MRN, blood groups, contacts, insurance details |
-| **Lab Staff** | **15** | **PASS** | Licensed laboratory technologists |
-| **Pharmacy Staff** | **15** | **PASS** | Registered hospital pharmacists |
-| **Billing Staff** | **15** | **PASS** | Medical billing and TPA claims executives |
-| **Reception Staff** | **15** | **PASS** | Front desk triage & registration officers |
-| **General Staff** | **15** | **PASS** | Operations coordinators & facilities staff |
-| **Rooms & Beds** | **30 / 72** | **PASS** | ICU, General Ward, Private, Semi-Private, Emergency beds |
-| **Medicines** | **15** | **PASS** | 15 essential drug lines with batch numbers, unit costs, and reorder levels |
-| **Appointments** | **200** | **PASS** | Doctor schedule validation with unique `(doctorId, appointmentDate, timeSlot)` |
-| **Queue Tickets** | **116** | **PASS** | Normal, Urgent, and Emergency priorities with wait time estimations |
-| **Encounters** | **101** | **PASS** | Clinical encounter sessions with physical examination notes |
-| **Medical Records** | **101** | **PASS** | Electronic medical records with structured JSON vital signs (BP, Pulse, Temp, SpO2, Weight) |
-| **Lab Orders & Reports**| **34** | **PASS** | Barcode-accessioned samples and verified clinical reports |
-| **Prescriptions** | **101** | **PASS** | Electronic prescriptions linked to clinical encounters |
-| **Inpatient Admissions**| **35** | **PASS** | 20 active admissions with **strictly zero conflicting active bed allocations** |
-| **Discharges** | **15** | **PASS** | Completed discharges with bed release back to AVAILABLE |
-| **Bills & Invoices** | **101** | **PASS** | Strict net amount verification: `net = total - discount + tax` |
-| **Payments** | **101** | **PASS** | Reconciled multi-modal payments (Cash, UPI, Cards, Insurance) |
-
----
+The project includes a PostgreSQL schema and seed scripts for synthetic hospital records. No real patient data is required for the local demonstration.
 
 ## 4. Test Demo User Credentials
 
@@ -85,24 +53,9 @@ Password: HospitalOS@2026
 
 ---
 
-## 5. Application Modules Overview
+## 5. Prototype Scope
 
-1. **Hospital Command Center (`/`)**: Executive operational dashboard featuring live KPIs, active emergency triage counters, department patient load bar charts, and real-time hospital telemetry feeds.
-2. **Hospital Digital Twin (`/digital-twin`)**: Non-AI operational replica of the 5-story facility displaying real-time ward rooms, individual bed status (Available in emerald, Occupied in rose), biomedical equipment (MRI, CT, Ventilator, Defibrillator), and campus resources (Liquid Oxygen Plant, Ambulances).
-3. **Operational Analytics (`/analytics`)**: Bottleneck detection, average consultation waiting times, clinical throughput, bed occupancy by room category, and revenue distribution charts.
-4. **Patient Management (`/patients`)**: Search across 600 records by name/MRN/phone, pagination, comprehensive patient profiles, and new patient registration.
-5. **Patient Journey (`/patient-journey`)**: Interactive chronological timeline showing a patient's complete lifecycle with expandable clinical notes, prescriptions, and verified lab values.
-6. **Appointment Scheduling (`/appointments`)**: Slot booking with conflict prevention, rescheduling, cancellation, and one-click patient check-in.
-7. **Queue Management (`/queues`)**: Live token displays, doctor patient calling with audio announcement simulation, and walk-in ticket issuing.
-8. **Doctor Management (`/doctors`)**: Directory of 50 doctors across 10 clinical specialties with operational duty toggling.
-9. **Nurse Management (`/nurses`)**: Roster of 150 nurses with shift filtering (Morning, Evening, Night) and shift reassignments.
-10. **Support Staff (`/staff`)**: Technical personnel directory for Laboratory, Pharmacy, Billing, and Reception.
-11. **Bed & Admission Management (`/beds`)**: Ward map, patient admission with conflict protection, bed transfers, and clinical discharge with automatic bed release.
-12. **Laboratory & Diagnostics (`/laboratory`)**: Diagnostic catalog, specimen accessioning with barcodes, and pathologist report verification.
-13. **Pharmacy & Stock Ledger (`/pharmacy`)**: Drug catalog, FIFO inventory deduction, low-stock warnings, and batch restocking.
-14. **Billing & Payments (`/billing`)**: Invoice generation, itemized charges, and payment recording against outstanding balances.
-15. **Clinical Departments (`/departments`)**: 10 clinical specialties overview with staff distribution and room allocations.
-16. **Security & Audit Logs (`/audit-logs`)**: Immutable audit trail of operational actions recorded in PostgreSQL.
+The repository contains interfaces and backend components for hospital dashboards, patient records, appointments, queues, staff directories, bed management, laboratory, pharmacy and billing workflows. These are prototype modules, not a verified list of fully working features. Payment processing, clinical safety, security and production readiness are not claimed.
 
 ---
 
@@ -164,7 +117,7 @@ npm run test:e2e
 
 ---
 
-## 8. Docker & Docker Compose Deployment
+## 8. Optional Local Docker Setup
 
 To run the entire system (PostgreSQL + NestJS Backend + Next.js Frontend) in Docker:
 ```bash
