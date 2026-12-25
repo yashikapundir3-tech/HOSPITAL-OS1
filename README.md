@@ -1,17 +1,16 @@
 # HospitalOS — Real-Time Hospital Operations & Patient Journey Management Platform
 
-[![CI/CD Pipeline](https://github.com/hospitalos/hospitalos/actions/workflows/ci.yml/badge.svg)](https://github.com/hospitalos/hospitalos/actions/workflows/ci.yml)
+[![CI/CD Pipeline](https://github.com/yashikapundir3-tech/HOSPITAL-OS1/actions/workflows/ci.yml/badge.svg)](https://github.com/yashikapundir3-tech/HOSPITAL-OS1/actions/workflows/ci.yml)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-18-blue.svg)](https://www.postgresql.org/)
 [![Prisma ORM](https://img.shields.io/badge/Prisma-5.22.0-indigo.svg)](https://www.prisma.io/)
 [![NestJS](https://img.shields.io/badge/NestJS-10-red.svg)](https://nestjs.com/)
 [![Next.js](https://img.shields.io/badge/Next.js-14-black.svg)](https://nextjs.org/)
-[![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 ---
 
 ## 1. Project Overview
 
-**HospitalOS** is a comprehensive, production-grade, centralized Hospital Operating System that connects patients, doctors, nurses, receptionists, laboratory technicians, pharmacy staff, billing officers, and healthcare executives.
+**HospitalOS** is a centralized prototype of a Hospital Operating System that connects patients, doctors, nurses, receptionists, laboratory technicians, pharmacy staff, billing officers, and healthcare executives.
 
 The platform manages the complete patient journey from end to end:
 ```
@@ -66,7 +65,7 @@ The PostgreSQL database `hospital_analytics` is 100% normalized and seeded with 
 
 ## 4. Test Demo User Credentials
 
-All demonstration accounts use the standardized development password:
+Local demonstration accounts use the following development-only password. Do not reuse it in production:
 ```
 Password: HospitalOS@2026
 ```
@@ -114,10 +113,10 @@ Password: HospitalOS@2026
 - **PostgreSQL**: 16+ running on port `5432` with database `hospital_analytics`
 
 ### Step 1: Environment Configuration
-Check the `.env` file at the root:
+Create a local `.env` file using `.env.example` as a starting point:
 ```env
 DATABASE_URL="postgresql://postgres:PASSWORD@localhost:5432/hospital_analytics?schema=public"
-JWT_SECRET="hospitalos_super_secret_jwt_key_2026_secure_key"
+JWT_SECRET="replace_with_a_unique_random_secret"
 PORT=4000
 FRONTEND_URL="http://localhost:3000"
 NODE_ENV="development"
